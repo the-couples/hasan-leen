@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-01.133">
+<meta name="app-ver" content="2026-12-01.134">
 <script>document.documentElement.classList.add("nosp");try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
 <style>.nosp #splash{display:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -591,7 +591,7 @@ textarea.in{min-height:84px;resize:vertical}
 .chmenu .pv{font-weight:700}
 .chread{font-weight:700}
 
-.chstk{max-height:270px;overflow-y:auto;padding:0 2px 4px}
+.chstk{height:270px;max-height:270px;overflow-y:auto;padding:0 2px 4px}
 .chstk .tabs{display:flex;gap:6px;margin-bottom:8px;position:sticky;top:0;z-index:1;background:var(--card);padding:4px 0}
 .chstk .tabs .stkplus{flex:none;width:44px;font-size:22px;font-weight:900;background:linear-gradient(145deg,#f472b6,#db2777);color:#fff}.stkovt{display:block;text-align:center;font-size:17px;margin-bottom:12px}.stkovh{display:block;text-align:center;font-size:12.5px;opacity:.7;margin-top:12px;line-height:1.6}
 .chstk .tabs button{flex:1;height:36px;border-radius:12px;background:var(--soft);color:var(--mute);font-weight:800;font-size:14px}
@@ -744,7 +744,16 @@ html.ipad .hero .top{margin-top:26px}
 /* ===== redesign v46 ===== */
 .tabs{display:none!important}
 .chstk .tabs{display:flex!important;padding:12px 0 6px!important}
-.chstk .tabs button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:0 8px;line-height:1;min-width:0}
+.chstk .tabs{display:flex!important;align-items:center;gap:8px!important;padding:12px 2px 8px!important;background:var(--card)}
+.chstk .stkseg{position:relative;flex:1;display:flex;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.chstk .stkseg .ind{position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(135deg,var(--rose),color-mix(in srgb,var(--rose) 55%,var(--gold)));box-shadow:0 4px 14px -4px color-mix(in srgb,var(--rose) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .38s cubic-bezier(.3,1.35,.5,1)}
+.chstk .stkseg[data-on=c] .ind{transform:translateX(-100%)}
+.chstk .stkseg button{position:relative;z-index:1;flex:1;height:36px;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;padding:0 6px!important;line-height:1;background:none!important;border-radius:12px;color:var(--mute);font:800 14px Tajawal,system-ui,sans-serif;transition:color .3s}
+.chstk .stkseg button[aria-pressed=true]{color:var(--on)}
+.chstk .stkseg button span{font-size:15px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.chstk .stkseg button[aria-pressed=true] span{transform:scale(1.18) rotate(-8deg)}
+.chstk .stkseg button em{font-style:normal;font-size:11px;font-weight:900;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;background:color-mix(in srgb,currentColor 18%,transparent)}
+.chstk .tabs .stkplus{flex:none;width:44px!important;height:44px!important;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important;color:#fff!important;background:linear-gradient(145deg,#f472b6,#db2777)!important;box-shadow:0 6px 16px -6px rgba(219,39,119,.8),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.chstk .tabs .stkplus:active{transform:scale(.88) rotate(90deg)}
 main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:flex-start;padding:7px max(2vw,6px) calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border-top:1px solid var(--line);box-shadow:0 -8px 30px -18px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.9,.25,1),background-color 1.2s ease}
 body.kbopen .bnav{transform:translateY(120%)}
@@ -2178,8 +2187,10 @@ function stkHtml(k){if(!k)return '';if(k.startsWith('b:'))return stkSvg(+k.slice
 function stkAddSheet(){let o=$('#stkov');if(!o){o=document.createElement('div');o.id='stkov';o.className='attov';o.innerHTML='<div class="attp"><b class="stkovt">ستيكر جديد 🌟</b><div class="attg" style="grid-template-columns:1fr 1fr"><button data-sa="imp"><b style="background:linear-gradient(145deg,#f472b6,#db2777)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></b><span>ستيكر جاهز</span></button><button data-sa="make"><b style="background:linear-gradient(145deg,#a78bfa,#7c3aed)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C6 16.5 3 13 3 9.2 3 6.3 5.2 4 8 4c1.7 0 3.1.8 4 2.1C12.9 4.8 14.3 4 16 4c2.8 0 5 2.3 5 5.2 0 3.8-3 7.3-9 11.3z"/></svg></b><span>اعمل من صورة</span></button></div><small class="stkovh">«ستيكر جاهز»: صورة بخلفية شفافة متل ستيكرات الواتساب، بتنضاف متل ما هيّ.</small></div>';document.body.appendChild(o);
   o.addEventListener('click',e=>{const b=e.target.closest('[data-sa]');o.classList.remove('on');if(b)$(b.dataset.sa==='imp'?'#stkimp':'#stkfile').click()})}
  void o.offsetWidth;o.classList.add('on');try{CSnd.tap()}catch(x){}}
-function renderStk(){const el=$('#chstk');if(!el||el.hidden)return;const ck=stkTab+'|'+stkCustom.map(c=>c.id).join(',');if(el._k===ck&&el.querySelector('.stkgrid'))return;el._k=ck;
- el.innerHTML='<div class="tabs"><button class="stkplus" id="stkplus" aria-label="ستيكر جديد">＋</button><button data-st="b" aria-pressed="'+(stkTab==='b')+'">✨ ستيكراتنا</button><button data-st="c" aria-pressed="'+(stkTab==='c')+'">📸 عملناها ('+stkCustom.length+')</button></div><div class="stkgrid">'+
+const _rs0=()=>{};function stkSegSync(){const g=document.querySelector('#chstk .stkseg');if(g&&g.dataset.on!==stkTab)requestAnimationFrame(()=>requestAnimationFrame(()=>{g.dataset.on=stkTab}))}
+function renderStk(){setTimeout(stkSegSync,0);const el=$('#chstk');if(!el||el.hidden)return;const ck=stkTab+'|'+stkCustom.map(c=>c.id).join(',');if(el._k===ck&&el.querySelector('.stkgrid'))return;el._k=ck;
+ const segFrom=window.__stkSegPrev||stkTab;window.__stkSegPrev=stkTab;
+ el.innerHTML='<div class="tabs"><div class="stkseg" data-on="'+segFrom+'"><i class="ind"></i><button data-st="b" aria-pressed="'+(stkTab==='b')+'"><span>✨</span>ستيكراتنا</button><button data-st="c" aria-pressed="'+(stkTab==='c')+'"><span>📸</span>عملناها'+(stkCustom.length?'<em>'+stkCustom.length+'</em>':'')+'</button></div><button class="stkplus" id="stkplus" aria-label="ستيكر جديد"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="stkgrid">'+
  (stkTab==='b'?STK.map((_,i)=>'<button data-sk="b:'+i+'">'+stkSvg(i)+'</button>').join(''):'<button class="add" id="stkplus2"><b>＋</b>ستيكر جديد</button>'+stkCustom.map(c=>'<button data-sk="c:'+esc(c.id)+'" data-skc="'+esc(c.id)+'"><img alt="" src="'+c.data+'"></button>').join(''))+'</div>'}
 function onStickers(docs){stkCustom=docs.sort((a,b)=>(b.t||0)-(a.t||0));renderStk();if(chOpen&&chat.some(m=>m.stk&&m.stk.startsWith('c:')))renderChat()}
 $('#chstkb').onclick=()=>{const p=$('#chstk'),op=pOpen(p);panelAnim($('#chemo'),false);if(!op){chin.blur();p.hidden=false;renderStk();p.scrollTop=0;p.hidden=true}panelAnim(p,!op)};
