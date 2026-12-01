@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-01.138">
+<meta name="app-ver" content="2026-12-01.139">
 <script>document.documentElement.classList.add("nosp");try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
 <style>.nosp #splash{display:none!important}.cb.big{display:flex;flex-direction:column;align-items:center;margin-top:6px;white-space:normal;padding:0 2px;line-height:1.02!important}
 .cb.big .tm{float:none;margin:-4px 0 0;align-self:flex-end;line-height:1.2}
@@ -550,7 +550,7 @@ textarea.in{min-height:84px;resize:vertical}
 .chmenu .pv{max-width:80%;padding:10px 14px;border-radius:18px;background:var(--card);color:var(--ink);font-size:16px;max-height:30vh;overflow:hidden}
 .chimgv{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.92);display:grid;place-items:center;animation:kfade .2s ease both}
 .chimgv img{max-width:100%;max-height:100%;object-fit:contain}
-.chimgv .vbtn{position:absolute;top:calc(env(safe-area-inset-top) + 12px);z-index:3}
+.chimgv .vbtn{position:absolute;top:calc(env(safe-area-inset-top) + 12px);z-index:3;transition:opacity .2s}
 .chrow .chsend.hid,.chrow .chmic.hid{display:none}
 .chmic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--rose);display:grid;place-items:center}
 .chmic:active{transform:scale(.88)}
@@ -2388,11 +2388,14 @@ function zoomable(box,im,onClose){let sc=1,tx=0,ty=0,st=null,lastTap=0,moved=fal
  const zoomAt=(cx,cy,ns,b)=>{b=b||base();const px=(cx-b.left-tx)/sc,py=(cy-b.top-ty)/sc;sc=Math.max(1,Math.min(5,ns));tx=cx-b.left-px*sc;ty=cy-b.top-py*sc};
  const freeze=()=>{if(im.style.transition&&im.style.transition!=='none'){const m=new DOMMatrix(getComputedStyle(im).transform);if(m&&m.a){sc=m.a;tx=m.e;ty=m.f}anim=false;paint()}};
  const d2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
- box.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;moved=false;freeze();const t=e.touches;if(t.length===2){st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty,b:base()}}else if(t.length===1){st={x:t[0].clientX,y:t[0].clientY,tx,ty}}},{passive:true});
+ box.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;moved=false;freeze();const t=e.touches;if(t.length===2){st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty,b:base()}}else if(t.length===1){st={x:t[0].clientX,y:t[0].clientY,tx,ty,t0:performance.now()}}},{passive:true});
  box.addEventListener('touchmove',e=>{if(!st)return;e.preventDefault();const t=e.touches;
   if(t.length===2){if(!st.pinch)st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty,b:base()};moved=true;const ns=st.s*d2(t)/st.d,[mx,my]=mid(t);sc=st.s;tx=st.tx;ty=st.ty;zoomAt(st.m[0],st.m[1],Math.max(.85,ns),st.b);tx+=mx-st.m[0];ty+=my-st.m[1];apply(false)}
+  else if(t.length===1&&!st.pinch&&sc<=1&&!st.after){const dx=t[0].clientX-st.x,dy=t[0].clientY-st.y;if(!st.dis){if(Math.hypot(dx,dy)<8)return;if(Math.abs(dy)<Math.abs(dx)*1.2)return;st.dis=1;box.classList.add('dis')}moved=true;st.dy=dy;st.dx=dx;const k=Math.min(1,Math.abs(dy)/(innerHeight*.45));tx=dx*.35;ty=dy;anim=false;if(!raf)raf=requestAnimationFrame(()=>{const z=1-k*.25;im.style.transition='none';im.style.transform='translate3d('+(tx+im.offsetWidth*(1-z)/2)+'px,'+(ty+im.offsetHeight*(1-z)/2)+'px,0) scale('+z+')';raf=0;box.style.backgroundColor='rgba(0,0,0,'+(.92*(1-k*.85))+')';box.querySelectorAll('.vbtn').forEach(b=>b.style.opacity=String(1-k*1.6))})}
   else if(t.length===1&&!st.pinch&&sc>1){const dx=t[0].clientX-st.x,dy=t[0].clientY-st.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;tx=st.tx+dx;ty=st.ty+dy;apply(false)}},{passive:false});
- box.addEventListener('touchend',e=>{if(e.touches.length){if(e.touches.length===1&&st&&st.pinch)st={x:e.touches[0].clientX,y:e.touches[0].clientY,tx,ty,after:1};return}st=null;
+ box.addEventListener('touchend',e=>{if(e.touches.length){if(e.touches.length===1&&st&&st.pinch)st={x:e.touches[0].clientX,y:e.touches[0].clientY,tx,ty,after:1};return}const was=st;st=null;
+  if(was&&was.dis){if(raf){cancelAnimationFrame(raf);raf=0}const v=(was.dy||0)/Math.max(1,performance.now()-was.t0);if(Math.abs(was.dy||0)>110||Math.abs(v)>.6){const dir=(was.dy||0)<0?-1:1;im.style.transition='transform .22s cubic-bezier(.4,0,1,1),opacity .22s';im.style.transform='translate3d('+(tx+im.offsetWidth*.15)+'px,'+(dir*innerHeight)+'px,0) scale(.7)';im.style.opacity='0';box.style.transition='background-color .22s';box.style.backgroundColor='rgba(0,0,0,0)';box.querySelectorAll('.vbtn').forEach(b=>b.style.opacity='0');setTimeout(()=>{onClose&&onClose()},210);return}
+   sc=1;tx=0;ty=0;box.style.transition='background-color .3s';box.style.backgroundColor='';box.querySelectorAll('.vbtn').forEach(b=>b.style.opacity='');box.classList.remove('dis');apply(true);return}
   if(moved){fix();apply(true);return}if(e.target.closest('button'))return;const n=Date.now();
   if(n-lastTap<300){lastTap=0;clearTimeout(box._tt);const ct=e.changedTouches[0];if(sc>1){sc=1;tx=0;ty=0}else zoomAt(ct.clientX,ct.clientY,2.6);fix();apply(true);try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}return}
   lastTap=n;clearTimeout(box._tt);box._tt=setTimeout(()=>{if(sc===1&&onClose)onClose()},300)});
