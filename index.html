@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-01.130">
+<meta name="app-ver" content="2026-12-01.131">
 <script>document.documentElement.classList.add("nosp");try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
 <style>.nosp #splash{display:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2196,7 +2196,7 @@ function stkLoadImg(f){return new Promise((r,j)=>{const u=URL.createObjectURL(f)
 function stkFit(img,S){S=S||320;const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');const sc=Math.min(S/img.width,S/img.height),w=img.width*sc,h=img.height*sc;g.drawImage(img,(S-w)/2,(S-h)/2,w,h);return c}
 function stkHasAlpha(c){try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let t=0;for(let i=3;i<d.length;i+=16)if(d[i]<250)t++;return t>d.length/16*.04}catch(x){return false}}
 function stkData(c){if(WEBP_OK){const w=c.toDataURL('image/webp',.86);if(w.length<120000)return w}let q=c.toDataURL('image/png');if(q.length>150000){const s2=stkFit(c,220);q=s2.toDataURL('image/png')}return q}
-async function stkImport(files,sendFirst){let n=0,firstId=null;for(const f of files.slice(0,30)){try{const img=await stkLoadImg(f);const data=stkData(stkFit(img));const ref=db.collection('stickers').doc();await ref.set({data,by:me,t:Date.now()});stkCustom.unshift({id:ref.id,data,by:me,t:Date.now()});if(!firstId)firstId=ref.id;n++}catch(x){if(x&&x.code==='permission-denied'){toast('لازم نزيد «stickers» لقواعد Firestore');return}}}
+async function stkImport(files,sendFirst){let n=0,firstId=null;for(const f of files.slice(0,30)){try{const img=await stkLoadImg(f);let data=null;if(/gif|webp/i.test(f.type||f.name||'')&&f.size<700000){data=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(f)})}if(!data)data=stkData(stkFit(img));const ref=db.collection('stickers').doc();await ref.set({data,by:me,t:Date.now()});stkCustom.unshift({id:ref.id,data,by:me,t:Date.now()});if(!firstId)firstId=ref.id;n++}catch(x){if(x&&x.code==='permission-denied'){toast('لازم نزيد «stickers» لقواعد Firestore');return}}}
  stkTab='c';renderStk();if(!n){toast('ما قدرنا نضيف الستيكر');return}
  if(sendFirst&&firstId){chStick=true;await chSend('',null,{stk:'c:'+firstId})}else toast(n>1?'انضاف '+n+' ستيكرات 🌟':'انضاف الستيكر 🌟')}
 $('#stkimp').onchange=e=>{const fs=[...(e.target.files||[])];e.target.value='';if(fs.length)stkImport(fs,false)};
