@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-01.131">
+<meta name="app-ver" content="2026-12-01.132">
 <script>document.documentElement.classList.add("nosp");try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
 <style>.nosp #splash{display:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1683,7 +1683,7 @@ const CEMO=[['حب',['❤️','🤍','💕','💞','💖','💗','💓','💘','
  ['يومنا',['☀️','🌙','✨','⭐','🔥','💯','🎉','🎁','☕','🍫','🍕','🍔','🍰','🍓','✈️','🏠','🚗','💪','🏃‍♀️','🏋️','🎮','🎬','🎶','📸']],
  ['إشارات',['👍','👌','🙏','👏','🤞','✌️','👀','💤','✅','❌','❓','‼️']]];
 const CREACT=['❤️','😂','😍','🥺','😮','👍'];
-let chLimit=300,chUnsub=null,chStick=true,chNew=0,chKeep=0;
+let chLimit=120,chUnsub=null,chStick=true,chNew=0,chKeep=0;
 function subChat(){if(!db)return;try{chUnsub&&chUnsub()}catch(x){}let q=db.collection('chat');if(q.orderBy){q=q.orderBy('t');if(q.limitToLast)q=q.limitToLast(chLimit)}
  chUnsub=q.onSnapshot(sn=>onChat(sn.docs.map(d=>({...d.data(),id:d.id,_p:d.pending?1:0}))),()=>{})}
 const CH_WIN=60;let chShow=CH_WIN,chStart=0,chMoreBusy=false;
@@ -2410,10 +2410,10 @@ function pushBanner(){const b=$('#chpush');if(!b)return;if(pushOffLocal()){b.hid
  if(!pushOK())$('#chpusht').textContent='لتوصلك الإشعارات، افتح التطبيق من أيقونته عالشاشة الرئيسية';}
 $('#chpushb').onclick=enablePush;$('#chpushx').onclick=()=>{try{localStorage.setItem('hl-push-later',Date.now())}catch(x){}$('#chpush').hidden=true};
 function fgPing(on){if(!db||!me)return;const v={fg:on?Date.now():0,ver:document.querySelector('meta[name=app-ver]').content},d=db.doc('chatmeta/'+me);try{Promise.resolve(d.update(v)).catch(()=>d.set({...(chMeta[me]||{}),...v}))}catch(x){try{d.set({...(chMeta[me]||{}),...v})}catch(y){}}}
-setInterval(()=>{if(!document.hidden)fgPing(true)},15000);setTimeout(()=>fgPing(!document.hidden),2500);
+setInterval(()=>{if(!document.hidden)fgPing(true)},60000);setTimeout(()=>fgPing(!document.hidden),2500);
 document.addEventListener('visibilitychange',()=>fgPing(!document.hidden));addEventListener('pagehide',()=>fgPing(false));
 const gNot={};function notifyGame(g,name){const n=Date.now();if(gNot[g]&&n-gNot[g]<600000)return;gNot[g]=n;const f=me==='leen';notifyOther('🎮 '+(WHO[me]||''),(f?'فاتت':'فات')+' على لعبة «'+name+'»، '+(f?'تعال العب معها':'تعالي العبي معو'),'game-'+g,g)}
-function notifyOther(title,body,tag,target){try{const o=other(me),ps=pushSubs[o];if(!ps||!ps.sub||!PUSH_URL.startsWith('https'))return;{const om=chMeta[o]||{},n=Date.now();if((om.fg&&n-om.fg<25000)||(om.seen&&n-om.seen<20000&&om.fg!==0))return}
+function notifyOther(title,body,tag,target){try{const o=other(me),ps=pushSubs[o];if(!ps||!ps.sub||!PUSH_URL.startsWith('https'))return;{const om=chMeta[o]||{},n=Date.now();if((om.fg&&n-om.fg<75000)||(om.seen&&n-om.seen<20000&&om.fg!==0))return}
  fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:ps.sub,title,body,tag:tag||'chat',url:'./?open='+encodeURIComponent(target||'chat')}),keepalive:true})
  .then(r=>r.json()).then(j=>{if(j&&j.gone)db.doc('push/'+o).delete().catch(()=>{})}).catch(()=>{})}catch(x){}}
 function onPushDocs(docs){pushSubs={};docs.forEach(d=>pushSubs[d.id]=d);pushRefresh()}
