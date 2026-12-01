@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-01.128">
-<script>try{if(localStorage.getItem("hl-me-cache")==="hassan")document.documentElement.classList.add("nosp")}catch(e){}try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
+<meta name="app-ver" content="2026-12-01.129">
+<script>document.documentElement.classList.add("nosp");try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
 <style>.nosp #splash{display:none!important}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حسن ولين</title>
@@ -3433,7 +3433,7 @@ let spDone=false;
 function fillSplash(){const sp=$('#splash');if(!sp||spDone)return;const ph=window.__skyForce||phaseOf(new Date().getHours());
  let who=me;if(!who){try{who=localStorage.getItem('hl-me-cache')||''}catch(x){}}
  if(sp.dataset.ph!==ph){sp.dataset.ph=ph;$('#spsky').innerHTML=skySvg(ph)}
- if(who==='hassan'){spDone=true;window.__spDone=true;sp.classList.add('gone');document.documentElement.classList.add('nosp');setTimeout(()=>{try{checkKisses()}catch(x){}},600);return}
+ if(true){spDone=true;window.__spDone=true;sp.classList.add('gone');document.documentElement.classList.add('nosp');setTimeout(()=>{try{checkKisses()}catch(x){}},600);return}
  const g=GREET[ph],fem=who==='leen';
  if(sp.dataset.who!==who){sp.dataset.who=who;const list=PET[who]||[''];const nm=list[Math.floor(Math.random()*list.length)];
   $('#spgreet').textContent=who?g.h.replace('NAME',nm):g.h.replace(' يا NAME','');
