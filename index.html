@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-ver" content="2026-12-01.137">
+<meta name="app-ver" content="2026-12-01.138">
 <script>document.documentElement.classList.add("nosp");try{var n=navigator;if((n.maxTouchPoints>1&&/Macintosh/.test(n.userAgent)||/iPad/.test(n.userAgent))&&(n.standalone||matchMedia("(display-mode: standalone)").matches))document.documentElement.classList.add("ipad")}catch(e){}</script>
 <style>.nosp #splash{display:none!important}.cb.big{display:flex;flex-direction:column;align-items:center;margin-top:6px;white-space:normal;padding:0 2px;line-height:1.02!important}
 .cb.big .tm{float:none;margin:-4px 0 0;align-self:flex-end;line-height:1.2}
@@ -550,7 +550,7 @@ textarea.in{min-height:84px;resize:vertical}
 .chmenu .pv{max-width:80%;padding:10px 14px;border-radius:18px;background:var(--card);color:var(--ink);font-size:16px;max-height:30vh;overflow:hidden}
 .chimgv{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.92);display:grid;place-items:center;animation:kfade .2s ease both}
 .chimgv img{max-width:100%;max-height:100%;object-fit:contain}
-.chimgv .vbtn{position:absolute;top:calc(env(safe-area-inset-top) + 12px)}
+.chimgv .vbtn{position:absolute;top:calc(env(safe-area-inset-top) + 12px);z-index:3}
 .chrow .chsend.hid,.chrow .chmic.hid{display:none}
 .chmic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--rose);display:grid;place-items:center}
 .chmic:active{transform:scale(.88)}
@@ -2378,24 +2378,26 @@ chl.addEventListener('click',async e=>{const i=e.target.closest('[data-cimg]');i
  const bs=v.querySelectorAll('button'),vi=v.querySelector('img');let src=m.img;bs[0].onclick=()=>v.remove();zoomable(v,vi,()=>v.remove());
  if(m.imgId){if(chFull[m.imgId]){src=vi.src=chFull[m.imgId]}else{try{const d=await db.doc('chatimg/'+m.imgId).get();const x=d.exists&&d.data().data;if(x){chFull[m.imgId]=x;src=vi.src=x}}catch(y){}}}
  bs[1].onclick=()=>{try{saveFiles([dataToFile(src,'hassan-leen-chat-'+(m.t||0)+'.jpg')])}catch(x){toast('ما قدرنا ننزّلها')}}});
-function zoomable(box,im,onClose){let sc=1,tx=0,ty=0,st=null,lastTap=0,moved=false;im.style.touchAction='none';im.style.transformOrigin='0 0';im.style.willChange='transform';
- const apply=(anim)=>{im.style.transition=anim?'transform .25s cubic-bezier(.2,.8,.2,1)':'none';im.style.transform='translate('+tx+'px,'+ty+'px) scale('+sc+')'};
- const clamp=()=>{const r=im.getBoundingClientRect(),W=innerWidth,H=innerHeight;const bw=r.width,bh=r.height;const bx=r.left-tx,by=r.top-ty;// base pos (unscaled origin)
-  if(sc<=1){sc=1;tx=0;ty=0;return}const minX=Math.min(0,W-bw)-bx+ (bw<W?(W-bw)/2:0),maxX=Math.max(0,W-bw)-bx-(bw<W?(W-bw)/2:0);};
- const base=()=>{const prev=im.style.transform;im.style.transform='none';const r=im.getBoundingClientRect();im.style.transform=prev;return r};
- const fix=()=>{if(sc<=1.01){sc=1;tx=0;ty=0;return}const b=base(),W=innerWidth,H=innerHeight,w=b.width*sc,h=b.height*sc;
-  const lx=w<=W?(W-w)/2-b.left:Math.min(-b.left,Math.max(W-w-b.left,tx)),ly=h<=H?(H-h)/2-b.top:Math.min(-b.top,Math.max(H-h-b.top,ty));tx=lx;ty=ly};
- const zoomAt=(cx,cy,ns)=>{const b=base();const px=(cx-b.left-tx)/sc,py=(cy-b.top-ty)/sc;sc=Math.max(1,Math.min(5,ns));tx=cx-b.left-px*sc;ty=cy-b.top-py*sc};
+function zoomable(box,im,onClose){let sc=1,tx=0,ty=0,st=null,lastTap=0,moved=false,raf=0,anim=false;im.style.touchAction='none';box.style.touchAction='none';im.style.transformOrigin='0 0';im.style.willChange='transform';im.style.backfaceVisibility='hidden';
+ const paint=()=>{raf=0;im.style.transition=anim?'transform .3s cubic-bezier(.2,.85,.25,1)':'none';im.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+sc+')'};
+ const apply=(a)=>{anim=!!a;if(a){if(raf){cancelAnimationFrame(raf);raf=0}paint()}else if(!raf)raf=requestAnimationFrame(paint)};
+ const base=()=>{const br=box.getBoundingClientRect();return{left:br.left+im.offsetLeft,top:br.top+im.offsetTop,width:im.offsetWidth,height:im.offsetHeight}};
+ const vw=()=>{const v=window.visualViewport;return[v?v.width:innerWidth,v?v.height:innerHeight]};
+ const fix=()=>{if(sc<=1.01){sc=1;tx=0;ty=0;return}const b=base(),[W,H]=vw(),w=b.width*sc,h=b.height*sc;
+  tx=w<=W?(W-w)/2-b.left:Math.min(-b.left,Math.max(W-w-b.left,tx));ty=h<=H?(H-h)/2-b.top:Math.min(-b.top,Math.max(H-h-b.top,ty))};
+ const zoomAt=(cx,cy,ns,b)=>{b=b||base();const px=(cx-b.left-tx)/sc,py=(cy-b.top-ty)/sc;sc=Math.max(1,Math.min(5,ns));tx=cx-b.left-px*sc;ty=cy-b.top-py*sc};
+ const freeze=()=>{if(im.style.transition&&im.style.transition!=='none'){const m=new DOMMatrix(getComputedStyle(im).transform);if(m&&m.a){sc=m.a;tx=m.e;ty=m.f}anim=false;paint()}};
  const d2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
- box.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;moved=false;const t=e.touches;if(t.length===2){st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty}}else if(t.length===1){st={x:t[0].clientX,y:t[0].clientY,tx,ty}}},{passive:true});
- box.addEventListener('touchmove',e=>{if(!st)return;e.preventDefault();const t=e.touches;moved=true;
-  if(t.length===2){if(!st.pinch)st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty};const ns=st.s*d2(t)/st.d,[mx,my]=mid(t);sc=st.s;tx=st.tx;ty=st.ty;zoomAt(st.m[0],st.m[1],ns);tx+=mx-st.m[0];ty+=my-st.m[1];apply(false)}
-  else if(t.length===1&&!st.pinch&&sc>1){tx=st.tx+t[0].clientX-st.x;ty=st.ty+t[0].clientY-st.y;apply(false)}},{passive:false});
- box.addEventListener('touchend',e=>{if(e.touches.length)return;const was=st;st=null;
+ box.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;moved=false;freeze();const t=e.touches;if(t.length===2){st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty,b:base()}}else if(t.length===1){st={x:t[0].clientX,y:t[0].clientY,tx,ty}}},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!st)return;e.preventDefault();const t=e.touches;
+  if(t.length===2){if(!st.pinch)st={pinch:1,d:d2(t),s:sc,m:mid(t),tx,ty,b:base()};moved=true;const ns=st.s*d2(t)/st.d,[mx,my]=mid(t);sc=st.s;tx=st.tx;ty=st.ty;zoomAt(st.m[0],st.m[1],Math.max(.85,ns),st.b);tx+=mx-st.m[0];ty+=my-st.m[1];apply(false)}
+  else if(t.length===1&&!st.pinch&&sc>1){const dx=t[0].clientX-st.x,dy=t[0].clientY-st.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;tx=st.tx+dx;ty=st.ty+dy;apply(false)}},{passive:false});
+ box.addEventListener('touchend',e=>{if(e.touches.length){if(e.touches.length===1&&st&&st.pinch)st={x:e.touches[0].clientX,y:e.touches[0].clientY,tx,ty,after:1};return}st=null;
   if(moved){fix();apply(true);return}if(e.target.closest('button'))return;const n=Date.now();
-  if(n-lastTap<300){lastTap=0;clearTimeout(box._tt);const ct=e.changedTouches[0];if(sc>1){sc=1;tx=0;ty=0}else zoomAt(ct.clientX,ct.clientY,2.6);fix();apply(true);return}
+  if(n-lastTap<300){lastTap=0;clearTimeout(box._tt);const ct=e.changedTouches[0];if(sc>1){sc=1;tx=0;ty=0}else zoomAt(ct.clientX,ct.clientY,2.6);fix();apply(true);try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}return}
   lastTap=n;clearTimeout(box._tt);box._tt=setTimeout(()=>{if(sc===1&&onClose)onClose()},300)});
  box.addEventListener('click',e=>{if(e.target.closest('button'))return;if(!('ontouchstart' in window)&&sc===1&&onClose)onClose()});
+ box.addEventListener('dblclick',e=>{if('ontouchstart' in window)return;if(sc>1){sc=1;tx=0;ty=0}else zoomAt(e.clientX,e.clientY,2.6);fix();apply(true)});
  box.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,sc*(e.deltaY<0?1.15:1/1.15));fix();apply(false)},{passive:false})}
 function chWhen(t){if(!t)return '';const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'});if(d.toDateString()===n.toDateString())return 'اليوم '+tm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'مبارح '+tm;return d.toLocaleDateString('ar',{day:'numeric',month:'long'})+' '+tm}
 function chInfo(m){const o=other(me),on=WHO[o]||'',mine=m.by===me,rd=(chMeta[o]||{}).read||0,f=o==='leen';const rows=[];
